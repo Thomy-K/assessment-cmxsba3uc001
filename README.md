@@ -2,7 +2,7 @@
 
 Este servicio arma la lista de recordatorios de pago que les llegan por correo a los apoderados de Colegios Cordillera Azul, una red de cuatro colegios en Santiago (La Florida, Ñuñoa, Maipú y Puente Alto) que cobra sus mensualidades con Toku.
 
-Cada ejecución diaria genera **un resumen por apoderado y colegio**. Otro servicio envía los correos. Las [decisiones de cobranza y sus consecuencias](docs/recordatorios.md) explican el tratamiento de los pagos sin respuesta y de los apoderados con hijos en distintos colegios.
+Cada ejecución diaria genera **un resumen por apoderado y colegio**. Otro servicio envía los correos. Las [decisiones de cobranza y sus consecuencias](NOTAS.md) explican el tratamiento de los pagos sin respuesta y de los apoderados con hijos en distintos colegios.
 
 ## Qué cuotas se recuerdan
 
@@ -15,11 +15,11 @@ Se excluyen las cuotas pagadas, anuladas y en proceso. La ejecución también re
 
 ## Cambio en la API y despliegue
 
-`GET /recordatorios` devuelve una lista de resúmenes. Los datos de cada cuota pasan a `cuotas[]` y cada resumen incluye `total_clp`. El [ejemplo de respuesta](docs/recordatorios.md#contrato-del-servicio-de-envío) muestra el nuevo formato.
+`GET /recordatorios` devuelve una lista de resúmenes. Los datos de cada cuota pasan a `cuotas[]` y cada resumen incluye `total_clp`. Ver [cómo interpretar el resumen](NOTAS.md#un-resumen-por-apoderado-y-colegio).
 
 Antes del despliegue, coordinar el formato con el servicio de envío y verificar que PostgreSQL genere automáticamente `alertas_operaciones.id`. En bases con el esquema anterior, aplicar [001_alertas_pago.sql](migrations/001_alertas_pago.sql) una vez. Las instalaciones nuevas con `app/schema.sql` ya incluyen ese cambio.
 
-La demo usa SQLite y cada petición descarta su base en memoria, incluidas las alertas. Para comprobar el comportamiento, consultar las [pruebas y resultados esperados](docs/recordatorios.md#cómo-verificar-el-cambio).
+La demo usa SQLite y cada petición descarta su base en memoria, incluidas las alertas. Para comprobar el comportamiento, consultar las [pruebas y resultados esperados](NOTAS.md#verificación).
 
 ## Cómo levantarlo
 
