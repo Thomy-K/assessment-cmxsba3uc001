@@ -2,14 +2,24 @@
 
 Este servicio arma la lista de recordatorios de pago que les llegan por correo a los apoderados de Colegios Cordillera Azul, una red de cuatro colegios en Santiago (La Florida, Ñuñoa, Maipú y Puente Alto) que cobra sus mensualidades con Toku.
 
-Corre una vez al día con la fecha de envío y devuelve los recordatorios de ese día. Cada uno dice a quién va (apoderado y correo), por qué alumno y qué cuota (periodo, monto y vencimiento), desde qué colegio sale (remitente y link de pago) y si la cuota está por vencer o vencida. Los correos los manda otro servicio.
+Cada ejecución diaria genera **un resumen por apoderado y colegio**. Otro servicio envía los correos. Las [decisiones de cobranza y sus consecuencias](NOTAS.md) explican el tratamiento de los pagos sin respuesta y de los apoderados con hijos en distintos colegios.
 
 ## Qué cuotas se recuerdan
 
-- Las que vencen hoy o en los próximos 3 días: `"tipo": "por_vencer"`.
-- Las que llevan entre 1 y 30 días vencidas: `"tipo": "vencida"`.
+Se incluyen solo cuotas `pendiente`, incluso si hubo un rechazo. Los límites se calculan en días corridos respecto de la fecha de envío.
 
-Cada colegio de la red es una cuenta distinta en Toku, con su propio remitente y su propio link de pago.
+- `por_vencer` incluye hoy y los próximos 3 días.
+- `vencida` incluye de 1 a 30 días de atraso.
+
+Se excluyen las cuotas pagadas, anuladas y en proceso. La ejecución también registra alertas para Operaciones si un pago sigue en proceso después de tres días hábiles o si falta su fecha de inicio.
+
+## Cambio en la API y despliegue
+
+`GET /recordatorios` devuelve una lista de resúmenes. Los datos de cada cuota pasan a `cuotas[]` y cada resumen incluye `total_clp`. Ver [cómo interpretar el resumen](NOTAS.md#un-resumen-por-apoderado-y-colegio).
+
+Antes del despliegue, coordinar el formato con el servicio de envío y verificar que PostgreSQL genere automáticamente `alertas_operaciones.id`. En bases con el esquema anterior, aplicar [001_alertas_pago.sql](migrations/001_alertas_pago.sql) una vez. Las instalaciones nuevas con `app/schema.sql` ya incluyen ese cambio.
+
+La demo usa SQLite y cada petición descarta su base en memoria, incluidas las alertas. Para comprobar el comportamiento, consultar las [pruebas y resultados esperados](NOTAS.md#verificación).
 
 ## Cómo levantarlo
 

@@ -35,8 +35,12 @@ CREATE TABLE cuotas (
 CREATE INDEX cuotas_vencimiento ON cuotas (vencimiento);
 
 CREATE TABLE alertas_operaciones (
-    id        INTEGER PRIMARY KEY,
-    cuota_id  INTEGER NOT NULL REFERENCES cuotas (id),
-    motivo    TEXT NOT NULL,
-    creada_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id              INTEGER PRIMARY KEY,
+    cuota_id        INTEGER NOT NULL REFERENCES cuotas (id),
+    motivo          TEXT NOT NULL,
+    clave_incidente TEXT,
+    creada_en       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE UNIQUE INDEX alertas_por_incidente
+    ON alertas_operaciones (cuota_id, clave_incidente);
